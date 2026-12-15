@@ -29,7 +29,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,16,12,.15) 0%,rgba(20,16,12,.25) 40%,rgba(20,16,12,.82) 100%)}
 .hero .wrap{position:relative;z-index:1;width:100%;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:56px}
-.brand{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:1;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;background:var(--amar);color:#1c1b1a;border-radius:99px;padding:6px 12px}
+.brand{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:1;background:rgba(20,16,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:14px;padding:8px 12px}.brand img{display:block;height:48px;width:auto}@media(max-width:600px){.brand img{height:36px}}
 .tools{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:2;display:flex;gap:8px}.tools button{min-width:46px;height:46px;border-radius:99px;border:0;background:rgba(255,255,255,.92);color:#1c1b1a;font-weight:800;font-size:15px;display:grid;place-items:center;padding:0 12px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .hero h1{font-size:clamp(36px,8vw,54px);font-weight:800;letter-spacing:-.015em}
 .hero p{margin:8px 0 0;font-size:17px;max-width:46ch}
@@ -50,7 +50,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 </style>
 <header class="hero">
  <img src="img/estudiantes-crai.jpg" alt="Estudiantes trabajando en el CRAI junto a los estantes">
- <div class="brand"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2Z"/><path d="M8 7h6"/></svg>CRAI · UAO</div>
+ <div class="brand"><img src="img/logo-uao-crai-blanco.png" alt="UAO · CRAI, Centro de Recursos para el Aprendizaje y la Investigación" width="520" height="135"></div>
  <div class="tools"><button type="button" id="bLang" aria-label="Cambiar idioma / Change language">EN</button><button type="button" id="bTema" aria-label="Modo noche"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" id="icTema"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></button></div>
  <div class="wrap"><h1>Encuentra tu libro</h1><p>Búscalo o tómale una foto: te decimos en qué piso, estante y lado está, y dónde devolverlo.</p></div>
 </header>
@@ -180,7 +180,7 @@ dialog input[type=text]{width:100%;height:50px;border-radius:12px;border:1.5px s
  <button id="nIA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/></svg>Qué leer</button>
 </nav>
 
-<footer style="background:var(--carbon);color:#fff;padding-block:22px;font-size:14px"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between">
+<footer style="background:var(--carbon);color:#fff;padding-block:22px;font-size:14px"><div class="wrap" style="margin-bottom:14px"><img src="img/logo-uao-crai-blanco.png" alt="UAO · CRAI" style="height:44px;width:auto;display:block"></div><div class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between">
 <span>CRAI · Universidad Autónoma de Occidente, Cali. Servicio gratuito para toda la comunidad.</span>
 <span id="pie">Datos de Koha del 15/12/2026. Confirma la disponibilidad en el mostrador. Guardamos, sin datos personales, qué se busca para mejorar el servicio. <a href="#equipo" style="color:#fff">Equipo CRAI</a></span>
 </div></footer>
@@ -271,7 +271,7 @@ Object.entries({'Tomar foto':'Take photo','↻ Etiquetas verticales':'↻ Vertic
 'Dentro de Claude el navegador no deja usar la cámara en vivo.':'Inside Claude the browser doesn\u2019t allow the live camera.','No pudimos abrir la cámara en vivo.':'We couldn\u2019t open the live camera.','Abrir el escáner en vivo':'Open the live scanner',
 'O toma una foto con el botón de abajo y te la marcamos.':'Or take a photo with the button below and we\u2019ll mark it.','Toma una foto con el botón de abajo y te la marcamos.':'Take a photo with the button below and we\u2019ll mark it.'}).forEach(([k,v])=>EN.set(k,v));
 ENRX.unshift([/^Pasa la cámara despacio por las etiquetas: buscamos (.+)$/,'Move the camera slowly along the labels: looking for $1'],[/^Leyendo: (.+)$/,'Reading: $1'],[/^Acércate: (.*)$/,'Move closer: $1'],[/^¡Aquí está! (.+)$/,'Here it is! $1']);
-for(const [k,v] of Object.entries(ZN))EN.set(k,v);for(const [k,v] of Object.entries(PZ))EN.set(k,v);
+EN.set('UAO · CRAI, Centro de Recursos para el Aprendizaje y la Investigación','UAO · CRAI, Learning and Research Resource Center');for(const [k,v] of Object.entries(ZN))EN.set(k,v);for(const [k,v] of Object.entries(PZ))EN.set(k,v);
 const where_en=s=>s.replace(/^1\.er piso · (\S+)( [A-Z]\d)?/,(m,z,id)=>`1st floor · ${zn(z)}${id||''}`).replace(/^2\.º piso · módulo /,'2nd floor · unit ').replace(/^2\.º piso · pared/,'2nd floor · wall');
 const tit_en=s=>s.replace(/^Primer piso · (\S+)( · (tramo|mueble) ([A-Z]\d))?$/,(m,z,_,t,id)=>`First floor · ${zn(z)}${id?` · ${t==='tramo'?'section':'unit'} ${id}`:''}`).replace(/^Segundo piso · módulo (\d+), lado ([AB])$/,'Second floor · unit $1, side $2').replace(/^Segundo piso · estantería de pared$/,'Second floor · wall shelving').replace(/^(Sótano|Primer piso|Segundo piso|Tercer piso|Sin ubicación registrada) · (.+)$/,(m,p,c)=>`${pz(p)} · ${zn(c)}`);
 ENRX.push(
