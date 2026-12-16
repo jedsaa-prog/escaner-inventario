@@ -209,7 +209,7 @@ main.solo .grid{grid-template-columns:minmax(0,1fr)!important}main.solo #lista{d
 
 <footer style="background:var(--carbon);color:#fff;padding-block:22px;font-size:14px"><div class="wrap" style="margin-bottom:14px"><img src="img/logo-uao-crai-blanco.png" alt="UAO · CRAI" style="height:44px;width:auto;display:block"></div><div class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between">
 <span>CRAI · Universidad Autónoma de Occidente, Cali. Servicio gratuito para toda la comunidad.</span>
-<span id="pie">Datos de Koha del 15/12/2026. Confirma la disponibilidad en el mostrador. Guardamos, sin datos personales, qué se busca para mejorar el servicio. <a href="#encuesta" style="color:#fff">Califica esta herramienta</a> · <a href="#equipo" style="color:#fff">Acceso del equipo CRAI</a></span>
+<span id="pie">La disponibilidad se consulta en vivo en Koha al abrir cada libro; las ubicaciones son del 15/12/2026. Guardamos, sin datos personales, qué se busca para mejorar el servicio. <a href="#encuesta" style="color:#fff">Califica esta herramienta</a> · <a href="#equipo" style="color:#fff">Acceso del equipo CRAI</a></span>
 </div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -246,7 +246,8 @@ Object.entries({
 '¿Dónde va este libro?':'Where does this book go?','Lo consultaste y no lo vas a prestar: tómale una foto':'You used it and won’t borrow it: take a photo','Escanear el estante':'Scan the shelf','Tu libro se marca en verde en la foto, o te decimos hacia dónde seguir':'Your book lights up green in the photo, or we tell you which way to go',
 'Buscar':'Search','Dónde va':'Where it goes','Mapa':'Map','Qué leer':'What to read','Acciones':'Actions','Resultados':'Results',
 'CRAI · Universidad Autónoma de Occidente, Cali. Servicio gratuito para toda la comunidad.':'CRAI · Universidad Autónoma de Occidente, Cali. A free service for the whole community.',
-'Datos de Koha del 15/12/2026. Confirma la disponibilidad en el mostrador. Guardamos, sin datos personales, qué se busca para mejorar el servicio.':'Koha data from 12/15/2026. Confirm availability at the desk. To improve the service we record what is searched, with no personal data.',
+'La disponibilidad se consulta en vivo en Koha al abrir cada libro; las ubicaciones son del 15/12/2026. Guardamos, sin datos personales, qué se busca para mejorar el servicio.':'Availability is checked live in Koha when you open each book; shelf locations are from 12/15/2026. To improve the service we record what is searched, with no personal data.',
+'Consultando la disponibilidad en Koha…':'Checking availability in Koha…','En reparación':'Under repair',
 'Equipo CRAI':'CRAI staff','Estudiantes trabajando en el CRAI junto a los estantes':'Students working at the CRAI next to the shelves','Cambiar idioma / Change language':'Cambiar idioma / Change language','Modo noche':'Night mode','Modo día':'Day mode',
 'Cargando el catálogo…':'Loading the catalog…','No se pudo cargar el catálogo. Recarga la página.':'The catalog could not load. Reload the page.',
 '¿Qué libro buscas?':'Which book are you looking for?','Escribe arriba o usa la cámara. Te mostramos el piso, el estante y en qué parte buscar.':'Type above or use the camera. We show you the floor, the shelf and where to look.',
@@ -291,6 +292,7 @@ Object.entries({
 }).forEach(([k,v])=>EN.set(k,v));
 EN.set('. Si no lo ves, quizá alguien lo tiene en sala.','. If you don\u2019t see it, someone may be using it in the library.');
 const ORD={'Primera':'First','Segunda':'Second','Tercera':'Third','Cuarta':'Fourth','Quinta':'Fifth','Sexta':'Sixth','Séptima':'Seventh','Octava':'Eighth','Novena':'Ninth','Décima':'Tenth'};
+ENRX.push([/^Disponibilidad consultada en Koha a las (.+)\.$/,'Availability checked in Koha at $1.'],[/^No pudimos consultar Koha en este momento; el estado es del (.+)\. Confírmalo en el mostrador\.$/,'We couldn’t reach Koha right now; this status is from $1. Please confirm at the desk.']);
 ENRX.unshift([/^.+ · .*(páginas|edición|Español|Inglés|Francés|Portugués|Alemán|Italiano|editorial conocida).*$/,m=>m.split(' · ').map(x=>x.replace(/^(\S+) edición$/,(a,o)=>(ORD[o]||o)+' edition').replace(/ páginas$/,' pages').replace(/^Sin editorial conocida$/,'Publisher unknown').replace(/^(Español|Inglés|Francés|Portugués|Alemán|Italiano)$/,l=>EN.get(l))).join(' · ')]);
 Object.entries({'Tomar foto':'Take photo','↻ Etiquetas verticales':'↻ Vertical labels','↺ Etiquetas horizontales':'↺ Horizontal labels','🔦 Linterna':'🔦 Flashlight','Seguir escaneando':'Keep scanning',
 'Preparando el lector de etiquetas… (la primera vez tarda unos segundos)':'Getting the label reader ready… (the first time takes a few seconds)','No cargó el lector de etiquetas. Revisa tu conexión.':'The label reader didn\u2019t load. Check your connection.',
@@ -382,7 +384,7 @@ async function load(){
   const buf=new Uint8Array(got);let o=0;for(const c of ch){buf.set(c,o);o+=c.length;}
   C=JSON.parse(new TextDecoder().decode(buf));
   ordCn=C.tam.map(n=>new Array(n));
-  for(const b of C.libros){byId.set(b[0],b);
+  for(const b of C.libros){byId.set(b[0],b);for(const it of b[5])if(it[3]===4)SALA.add(it);
     b[5].forEach((it,i)=>{ordCn[it[2]][it[6]]=it[0];if(it[7])bc.set(String(it[7]).replace(/^0+/,''),[b[0],i]);});
     const a=norm(b[2]);if(a){if(!autorIx.has(a))autorIx.set(a,[]);autorIx.get(a).push(b[0]);}
     const add=(t,w)=>{for(const k of norm(t).split(/[^a-z0-9ñ.]+/))if(k.length>1){let m=tok.get(k);if(!m){m=new Map();tok.set(k,m);}m.set(b[0],Math.max(m.get(b[0])||0,w));}};
@@ -438,12 +440,26 @@ function spine(b){const it=b[5][0]?.[0]||'';const d=+(it.match(/\d/)||[9])[0];re
 function fdue(d){const [m,dd]=d.split('-');return `${+dd}/${+m}`;}
 function estadoLibro(b){const e=b[5].map(i=>i[3]);if(e.includes(0))return[0,'Disponible'];if(e.includes(4))return[4,'Consulta en sala'];if(e.includes(1)){const d=b[5].filter(i=>i[3]===1).map(i=>i[4]).sort()[0];return[1,'Prestado'+(d?' · vuelve '+fdue(d):'')];}return[2,'No disponible'];}
 function where(it){const f=cara(it[5]);const l=C.locs[it[2]];if(!f)return esc(l[0]);if(f.piso===1)return`1.er piso · ${esc(f.zona)}${f.of>1?' '+esc(f.id):''}`;return String(f.id).startsWith('P')?'2.º piso · pared':`2.º piso · módulo ${f.mod}-${f.lado}`;}
+/* Disponibilidad en vivo: API pública de Koha (catalogo.uao.edu.co), sin datos personales */
+const KOHA='https://catalogo.uao.edu.co';const SALA=new WeakSet();const vivoT=new Map();let kohaFallas=0;
+function estadoVivo(x,it){if(x.withdrawn||x.lost_status)return 2;if(x.checked_out_date)return 1;if(x.damaged_status)return 3;if(x.not_for_loan_status||SALA.has(it))return 4;return 0;}
+async function vivo(b,ms=4000){
+  const t0=vivoT.get(b[0]);if(t0&&Date.now()-t0<120000)return true;if(kohaFallas>=2)return false;
+  const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(`${KOHA}/api/v1/public/biblios/${b[0]}/items`,{signal:ac.signal,headers:{Accept:'application/json'}});if(!r.ok)throw new Error(r.status);
+    const L=await r.json();const m=new Map(L.map(x=>[String(x.external_id||'').replace(/^0+/,''),x]));
+    for(const it of b[5]){const x=m.get(String(it[7]||'').replace(/^0+/,''));if(!x)continue;it[3]=estadoVivo(x,it);it[4]=it[3]===1&&x.checked_out_date?String(x.checked_out_date).slice(5,10):'';}
+    vivoT.set(b[0],Date.now());kohaFallas=0;return true;}
+  catch(e){kohaFallas++;return false;}finally{clearTimeout(t);}}
+const hhmm=t=>new Date(t).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:false});
+let vivoLT;function vivoLista(part){clearTimeout(vivoLT);vivoLT=setTimeout(()=>{part.slice(0,12).forEach(b=>{const antes=estadoLibro(b)[1];vivo(b).then(ok=>{if(!ok)return;const e=estadoLibro(b);if(e[1]===antes)return;
+  document.querySelectorAll(`.rc[data-id="${b[0]}"] .pill,.rc[data-go="${b[0]}"] .pill`).forEach(p=>{p.className='pill p'+(e[0]===2?1:e[0]);p.textContent=tr(e[1]);});});});},700);}
 let lastRes=[],shown=0;
 function renderRes(L,label){lastRes=L;shown=0;$('#resh').textContent=label;$('#res').innerHTML='';more();}
 function more(){const part=lastRes.slice(shown,shown+30);shown+=part.length;
   const h=part.map(b=>{const e=estadoLibro(b);const it=b[5][0];return `<button class="rc" data-id="${b[0]}" ${cur&&cur[0]===b[0]?'aria-current="true"':''}><span class="spine" style="background:${spine(b)}"></span><span><b>${esc(b[1])}</b><small>${esc(b[2]||'Autor no registrado')}${b[3]?' · '+esc(b[3]):''}</small><small>${where(it)} · <span class="cn" style="font-size:13px">${esc(it[0])}</span></small><span class="pill p${e[0]===2?1:e[0]}">${esc(e[1])}</span></span></button>`;}).join('');
   $('#res').querySelector('.more')?.remove();
-  $('#res').insertAdjacentHTML('beforeend',h+(shown<lastRes.length?`<button class="more">Ver más (${lastRes.length-shown})</button>`:''));}
+  $('#res').insertAdjacentHTML('beforeend',h+(shown<lastRes.length?`<button class="more">Ver más (${lastRes.length-shown})</button>`:''));vivoLista(part);}
 $('#res').addEventListener('click',e=>{const m=e.target.closest('.more');if(m){more();return;}const b=e.target.closest('[data-id]');if(b){devIt=null;location.hash='libro-'+b.dataset.id;}});
 $('#f').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tmr);$('#q').blur();doSearch(true);});
 let tmr;$('#q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>doSearch(false),250);});
@@ -505,13 +521,13 @@ function fotoHtml(fc){if(!fc)return'';let k,cap;
 /* ---------- detalle ---------- */
 const PREST='<div class="prest" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="26" height="26" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12"/><path d="M9 8h5"/></svg><span><b>¿Lo vas a prestar?</b> Llévalo al autopréstamo o a uno de los auxiliares del primer piso.</span></div>';
 function bestItem(b){return[...b[5]].sort((x,y)=>[0,4,3,1,2].indexOf(x[3])-[0,4,3,1,2].indexOf(y[3]))[0];}
-async function showBook(id){
-  const b=byId.get(id);if(!b)return;cur=b;$('#main').classList.add('det-on');
+async function showBook(id,re){
+  const b=byId.get(id);if(!b)return;cur=b;const antesE=JSON.stringify(b[5].map(i=>[i[3],i[4]]));$('#main').classList.add('det-on');
   document.querySelectorAll('.rc').forEach(x=>x.setAttribute('aria-current',+x.dataset.id===id));
   const e=estadoLibro(b);const dev=devIt!==null&&b[5][devIt];const best=dev?b[5][devIt]:bestItem(b);
   const u=ubic(best,!!dev);const dispo=e[0]===0||e[0]===4;
-  if(!dev)track('v',[['l',id]].concat(dispo?[]:[['ndl',id]]));if(!dev&&!dispo)EV.nd++;
-  $('#det').innerHTML=`<button class="back" id="volver">← Volver</button><article class="card"><div class="dh">${dev?'':`<span class="pill p${e[0]===2?1:e[0]}">${esc(e[1])}</span>`}<h2 style="margin-top:8px">${esc(b[1])}</h2><div class="by">${esc(b[2]||'Autor no registrado')}${b[3]?' · '+esc(b[3]):''}</div></div>
+  if(!dev&&!re)track('v',[['l',id]].concat(dispo?[]:[['ndl',id]]));if(!dev&&!dispo&&!re)EV.nd++;
+  $('#det').innerHTML=`<button class="back" id="volver">← Volver</button><article class="card"><div class="dh">${dev?'':`<span class="pill p${e[0]===2?1:e[0]}">${esc(e[1])}</span>`}<h2 style="margin-top:8px">${esc(b[1])}</h2><div class="by">${esc(b[2]||'Autor no registrado')}${b[3]?' · '+esc(b[3]):''}</div>${dev?'':`<p class="note vivo" id="vivoN">${vivoT.has(b[0])?`Disponibilidad consultada en Koha a las ${hhmm(vivoT.get(b[0]))}.`:'Consultando la disponibilidad en Koha…'}</p>`}</div>
   ${dev?`<div class="okbox"><b class="t">Gracias por devolverlo a su lugar</b>Este ejemplar va en <b>${u.titulo}</b>. Sigue los pasos y colócalo entre los dos libros indicados, con el lomo hacia afuera. Si tienes dudas, déjalo en el carro de devolución.</div>`:''}
   ${!dispo&&!dev?`<div class="alert"><b>Este libro no está disponible en el estante ahora.</b> ${e[0]===1?'Puedes reservarlo en el mostrador. Mientras tanto, estos parecidos sí están:':'Estos parecidos sí están disponibles:'}<div id="alt" class="recs" style="margin-top:10px"><span class="muted">Buscando parecidos…</span></div></div>`:''}
   <div class="where"><div><div class="big">${u.titulo}</div><p style="margin:8px 0 0">Signatura: <span class="cn">${esc(best[0])}</span></p><ol class="steps">${u.pasos.map(p=>`<li>${p}</li>`).join('')}</ol>
@@ -524,8 +540,11 @@ async function showBook(id){
   <div class="sec" id="mismo"></div></article>`;
   if(u.fc)draw3d(u.fc,u.fr);
   $('#volver').onclick=()=>{history.back();};
-  $('#vb').onclick=()=>openScanner('estante');if($('#bCel'))$('#bCel').onclick=()=>aCelular(b);if($('#bNe'))$('#bNe').onclick=()=>{reportarFalta(b,best);$('#bNe').disabled=true;};if(!dev)proponerEncuesta(45000);
-  if(innerWidth<900)scrollTo({top:$('#main').offsetTop-8,behavior:'smooth'});
+  $('#vb').onclick=()=>openScanner('estante');if($('#bCel'))$('#bCel').onclick=()=>aCelular(b);if($('#bNe'))$('#bNe').onclick=()=>{reportarFalta(b,best);$('#bNe').disabled=true;};if(!dev&&!re)proponerEncuesta(45000);
+  if(innerWidth<900&&!re)scrollTo({top:$('#main').offsetTop-8,behavior:'smooth'});
+  if(!dev&&!vivoT.has(b[0]))vivo(b).then(ok=>{if(cur!==b)return;
+    if(ok&&JSON.stringify(b[5].map(i=>[i[3],i[4]]))!==antesE){track('kv');showBook(id,true);return;}
+    const n=$('#vivoN');if(n)n.textContent=tr(ok?`Disponibilidad consultada en Koha a las ${hhmm(vivoT.get(b[0]))}.`:`No pudimos consultar Koha en este momento; el estado es del ${C.fecha}. Confírmalo en el mostrador.`);});
   const d=await getDet(id);if(cur!==b)return;
   const [edit,lang,pags,isbn,serie,ed,coaut,resumen,cont,temas,sim]=d||[];
   $('#sobre').innerHTML=`<h3>De qué trata</h3>${resumen?`<p>${esc(resumen)}</p>`:''}${cont?`<p><b>Contenido:</b> ${esc(cont)}</p>`:''}${!resumen&&!cont?'<p class="muted">El catálogo no trae resumen de este libro. Puedes pedir una reseña investigada con IA abajo.</p>':''}
@@ -549,7 +568,7 @@ $('#det').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(
 
 /* ---------- registro anónimo de uso (sin datos personales) ---------- */
 const SID=Math.random().toString(36).slice(2,10);const hoy=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-const EV={b:0,z:0,v:0,nd:0,dv:0,dvf:0,vb:0,ia:0,iar:0,tm:0,ne:0,lv:0,cer:0,hal:0,qr:0,sv:0,enc:0,q:{},zq:{},l:{},ndl:{},t:{},h:{},nel:{}};let logOff=false,flushT=null,logT=null;
+const EV={b:0,z:0,v:0,nd:0,dv:0,dvf:0,vb:0,ia:0,iar:0,tm:0,ne:0,lv:0,cer:0,hal:0,qr:0,sv:0,enc:0,kv:0,q:{},zq:{},l:{},ndl:{},t:{},h:{},nel:{}};let logOff=false,flushT=null,logT=null;
 function bump(map,k){if(!k)return;k=String(k).slice(0,60);if(map[k]===undefined&&Object.keys(map).length>=80)return;map[k]=(map[k]||0)+1;}
 function track(kind,extra){if(logOff)return;EV[kind]=(EV[kind]||0)+1;bump(EV.h,new Date().getHours());if(extra)for(const [m,k] of extra)bump(EV[m],k);clearTimeout(flushT);flushT=setTimeout(flush,4000);}
 async function flush(){if(logOff)return;if(API){enviar('sesion',{id:`${hoy()}-${SID}`,fecha:hoy(),ev:EV});return;}const db=await capDb();if(!db){logOff=true;return;}try{await db.doc(`eventos/${hoy()}-${SID}`).set({fecha:hoy(),...EV});}catch(e){logOff=true;}}
@@ -969,7 +988,7 @@ function renderAdmin(docs,res){
 function empty(){cur=null;setTimeout(setModo,0);$('#det').innerHTML=`<article class="card empty"><h2>¿Qué libro buscas?</h2><p>Escribe arriba o usa la cámara. Te mostramos el piso, el estante y en qué parte buscar.</p><div class="howto"><div><b>1</b>Busca por título, autor, tema o signatura.</div><div><b>2</b>Sigue los pasos y el mapa hasta el estante.</div><div><b>3</b>¿No lo ves? Toca «Escanear el estante» y pasa la cámara por las etiquetas: pita cuando estás cerca.</div><div><b>4</b>¿Lo consultaste y no lo prestas? Tómale foto y te decimos dónde va.</div></div><h3 style="font-size:21px;margin-top:22px">Explora por tema</h3><div class="chips" style="flex-wrap:wrap">${topTemas().map(i=>`<button type="button" data-tm="${i}">${esc(C.temas[i])}</button>`).join('')}</div></article>`;}
 let _top=null;function topTemas(){if(_top)return _top;const sk=/^(literatura|novela|cuentos|ensayo|poesia|teatro)$/;_top=C.temas.map((t,i)=>i).filter(i=>temasN[i].length<40).sort((a,b)=>(temaN[b]||0)-(temaN[a]||0)).slice(0,24);return _top;}
 /* ---------- datos de uso, encuesta y acceso del equipo ---------- */
-const API='';/* dirección del servicio de datos (Google Apps Script) que guarda el uso, las encuestas y los accesos */
+const API='https://script.google.com/macros/s/AKfycbzdobW8BxIdbnf3Y7W6WPW7Qvn_FaKzyFCj6HQmfpIo1V8p7M3AkxAbOJ-xHvOp95th0g/exec';/* dirección del servicio de datos (Google Apps Script) que guarda el uso, las encuestas y los accesos */
 const HASH_EQ='e29846302f03cb0b580f65cacdd79986ab0d4d2b295d8696f8d07b6bd20dd305';/* clave provisional del equipo, en SHA-256 */
 const ROLES=['Auxiliar de biblioteca','Coordinador(a)','Director(a)','Monitor(a)','Docente','Otro funcionario'];
 const TIPOS=['Estudiante','Docente','Administrativo','Egresado','Externo'];
